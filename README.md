@@ -1,4 +1,16 @@
 # Benchmarking Graph Neural Networks on Dynamic Link Prediction
+
+This is the code for the paper:
+
+> Joakim Skarding, Matthew Hellmich, Bogdan Gabrys and Katarzyna Musial (2022).
+> **A Robust Comparative Analysis of Graph Neural Networks on Dynamic Link Prediction.**
+> *IEEE Access*, 10, 64146–64160. [doi:10.1109/ACCESS.2022.3175981](https://doi.org/10.1109/ACCESS.2022.3175981)
+
+The repository was first published anonymously at
+[xkcd1838/bench-DGNN](https://github.com/xkcd1838/bench-DGNN) for the paper's double-blind
+review. This is the authors' copy, with the same history. If you use the code, please cite the
+paper (see [Citation](#citation)).
+
 A framework for training graph neural networks on dynamic networks (temporal graphs). The framework enables the comparison of discrete and continuous models on the discrete network representation. Four types of methods are supported: Link predicion heuristics, static GNNs, discrete DGNNs and continuous DGNNs. This framework is a heavily modified extension of the [EvolveGCN framework](https://github.com/IBM/EvolveGCN).
 
 ## 1. Installation
@@ -91,3 +103,16 @@ The best parameters found during our grid search is in the `config/stability` fo
 | GC-LSTM | 0.2700 ± 0.0227 | 0.0474 ± 0.0025 | 0.0020 ± 0.0011    | 0.4063 ± 0.0236 | 0.0073 ± 0.0012  | 0.0973 ± 0.0074 |
 | TGAT    | 0.0582 ± 0.0039 | 0.0007 ± 0.0006 | 0.0002 ± 0.0001    | NA              | 0.0061 ± 0.0004  | 0.1077 ± 0.0073 |
 | TGN     | 0.0545 ± 0.0085 | 0.0072 ± 0.0008 | 0.0001 ± 0.0000    | NA              | 0.0042 ± 0.0004  | 0.0417 ± 0.0091 |
+
+## Citation
+```bibtex
+@article{skarding2022robust,
+  author  = {Skarding, Joakim and Hellmich, Matthew and Gabrys, Bogdan and Musial, Katarzyna},
+  title   = {A Robust Comparative Analysis of Graph Neural Networks on Dynamic Link Prediction},
+  journal = {IEEE Access},
+  volume  = {10},
+  pages   = {64146--64160},
+  year    = {2022},
+  doi     = {10.1109/ACCESS.2022.3175981}
+}
+```
