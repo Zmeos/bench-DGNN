@@ -11,6 +11,14 @@ The repository was first published anonymously at
 review. This is the authors' copy, with the same history. If you use the code, please cite the
 paper (see [Citation](#citation)).
 
+> **Correction (2024).** The paper has a published correction:
+> [doi:10.1109/ACCESS.2023.3336229](https://doi.org/10.1109/ACCESS.2023.3336229)
+> (*IEEE Access*, 12, 6912–6913). In short: the integrated DGNN is GCRN (Seo et al.), not
+> GC-LSTM; the metric is average precision (AP), not mean AP (mAP); and a forward-leakage bug
+> had inflated the heuristics' scores. With it fixed, heuristics score best on AP and DGNNs,
+> particularly continuous DGNNs, score best on AUC. The results in section 6.2 are the corrected
+> ones.
+
 A framework for training graph neural networks on dynamic networks (temporal graphs). The framework enables the comparison of discrete and continuous models on the discrete network representation. Four types of methods are supported: Link predicion heuristics, static GNNs, discrete DGNNs and continuous DGNNs. This framework is a heavily modified extension of the [EvolveGCN framework](https://github.com/IBM/EvolveGCN).
 
 ## 1. Installation
@@ -47,7 +55,7 @@ Place the downloaded datasets in the `experiment/data` folder.
 | GAT         | [link](https://arxiv.org/abs/1710.10903) | [link](https://pytorch-geometric.readthedocs.io/en/latest/modules/nn.html#torch_geometric.nn.conv.GATConv)                                 |
 | EvolveGCN-H | [link](https://arxiv.org/abs/1902.10191) | [link](https://github.com/IBM/EvolveGCN)                                                                                                   |
 | EvolveGCN-O | [link](https://arxiv.org/abs/1902.10191) | [link](https://github.com/IBM/EvolveGCN)                                                                                                   |
-| GC-LSTM     | [link](https://arxiv.org/abs/1812.04206) | [link](https://pytorch-geometric-temporal.readthedocs.io/en/latest/modules/root.html#torch_geometric_temporal.nn.recurrent.gc_lstm.GCLSTM) |
+| GCRN (called GC-LSTM in the code and configs) | [link](https://arxiv.org/abs/1612.07659) | [link](https://pytorch-geometric-temporal.readthedocs.io/en/latest/modules/root.html#torch_geometric_temporal.nn.recurrent.gc_lstm.GCLSTM) |
 | TGAT        | [link](https://arxiv.org/abs/2002.07962) | [link](https://github.com/StatsDLMathsRecomSys/Inductive-representation-learning-on-temporal-graphs)                                       |
 | TGN         | [link](https://arxiv.org/abs/2006.10637) | [link](https://arxiv.org/abs/2006.10637)                                                                                                   |
 ## 4. Quick run
@@ -93,16 +101,49 @@ The best parameters found during our grid search is in the `config/stability` fo
 ./run_scripts/run_gpu.sh config/stability/enron_gcn.yaml
 ```
 
-##### mAP scores of GNNs
-| Models  | Enron           | UC              | Bitcoin            | Autonomous      | Wikipedia        | Reddit          |
-| ------- | --------------- | --------------- | ------------------ | --------------- | ---------------- | --------------- |
-| GCN     | 0.3222 ± 0.0216 | 0.0205 ± 0.0047 | 0.0019 ± 0.0018    | 0.0319 ± 0.0057 | 0.00005 0.000004 | 0.0378 ± 0.0068 |
-| GAT     | 0.3471 ± 0.0202 | 0.0180 ± 0.0070 | 0.0006 ± 0.0005    | 0.0296 ± 0.0167 | 0.0004 ± 0.0006  | 0.0057 ± 0.0054 |
-| EGCN-H  | 0.3290 ± 0.0477 | 0.0137 ± 0.0030 | 0.0014 ± 0.0009    | 0.1818 ± 0.0823 | 0.0035 ± 0.0008  | 0.0381 ± 0.0100 |
-| EGCN-O  | 0.3376 ± 0.0311 | 0.0249 ± 0.0011 | 0.0028 ± 0.0012    | 0.1650 ± 0.0327 | 0.0047 ± 0.0014  | 0.0394 ± 0.0054 |
-| GC-LSTM | 0.2700 ± 0.0227 | 0.0474 ± 0.0025 | 0.0020 ± 0.0011    | 0.4063 ± 0.0236 | 0.0073 ± 0.0012  | 0.0973 ± 0.0074 |
-| TGAT    | 0.0582 ± 0.0039 | 0.0007 ± 0.0006 | 0.0002 ± 0.0001    | NA              | 0.0061 ± 0.0004  | 0.1077 ± 0.0073 |
-| TGN     | 0.0545 ± 0.0085 | 0.0072 ± 0.0008 | 0.0001 ± 0.0000    | NA              | 0.0042 ± 0.0004  | 0.0417 ± 0.0091 |
+These are the corrected results, Tables 1 and 2 of the
+[2024 correction](https://doi.org/10.1109/ACCESS.2023.3336229). Scores are the mean, with the standard
+deviation in parentheses, over four runs with different random seeds. The heuristics (CN, AA,
+Jaccard, Newton, CCPA) are deterministic. The best score per dataset is in bold. † marks runs that
+were not done (see Section III-E3 of the paper). Random is completely random predictions;
+R-embed is the decoder given random embeddings. The original paper's tables, and the earlier
+version of this table, are superseded.
+
+##### Average precision (AP)
+| Models  | Enron | UC | Bitcoin-OTC | Autonomous | Wikipedia | Reddit |
+| ------- | ----- | -- | ----------- | ---------- | --------- | ------ |
+| Random | 0.003 (0.000) | 2e-5 (0.000) | 2e-6 (0.000) | 2e-4 (0.000) | 3e-5 (0.000) | 2e-4 (0.000) |
+| R-embed | 0.003 (0.000) | 3e-5 (0.000) | 3e-6 (0.000) | 0.002 (0.001) | 3e-5 (0.000) | 2e-4 (0.000) |
+| CN | 0.229 | 0.042 | 0.002 | 0.933 | 0.086 | 0.195 |
+| AA | 0.231 | 0.057 | 0.004 | **0.934** | 0.086 | 0.195 |
+| Jaccard | 0.222 | 0.046 | 0.003 | 0.130 | 0.040 | 0.012 |
+| Newton | 0.241 | **0.066** | **0.007** | 0.933 | **0.090** | **0.207** |
+| CCPA | 0.281 | 0.065 | 0.003 | 0.933 | 0.087 | 0.196 |
+| GCN | 0.337 (0.027) | 0.021 (0.005) | 1e-5 (0.000) | 0.012 (0.014) | 3e-4 (0.000) | 0.025 (0.010) |
+| GAT | 0.055 (0.021) | 0.018 (0.007) | 4e-5 (0.000) | 0.025 (0.017) | 4e-4 (0.001) | 0.015 (0.004) |
+| EGCN-H | 0.307 (0.043) | 0.013 (0.004) | 0.002 (0.001) | 0.190 (0.034) | 0.004 (0.001) | 0.039 (0.009) |
+| EGCN-O | **0.360** (0.011) | 0.014 (0.002) | 0.002 (0.001) | 0.165 (0.033) | 0.005 (0.001) | 0.032 (0.016) |
+| GCRN | 0.214 (0.123) | 0.044 (0.003) | 0.002 (0.001) | 0.386 (0.029) | 0.007 (0.001) | 0.097 (0.007) |
+| TGAT | 0.025 (0.001) | 0.006 (0.001) | 6e-5 (0.000) | † | 0.006 (0.000) | 0.108 (0.007) |
+| TGN | 0.004 (0.001) | 0.007 (0.001) | 0.001 (0.000) | † | 0.004 (0.000) | 0.042 (0.009) |
+
+##### AUC
+| Models  | Enron | UC | Bitcoin-OTC | Autonomous | Wikipedia | Reddit |
+| ------- | ----- | -- | ----------- | ---------- | --------- | ------ |
+| Random | 0.521 (0.048) | 0.497 (0.013) | 0.487 (0.008) | 0.500 (0.000) | 0.501 (0.001) | 0.499 (0.001) |
+| R-embed | 0.443 (0.084) | 0.514 (0.023) | 0.497 (0.007) | 0.516 (0.009) | 0.505 (0.003) | 0.504 (0.008) |
+| CN | 0.831 | 0.627 | 0.638 | 0.975 | 0.650 | 0.719 |
+| AA | 0.832 | 0.627 | 0.638 | 0.975 | 0.650 | 0.719 |
+| Jaccard | 0.830 | 0.627 | 0.523 | **0.977** | 0.650 | 0.906 |
+| Newton | 0.833 | 0.628 | 0.694 | 0.973 | 0.686 | 0.811 |
+| CCPA | 0.834 | 0.628 | 0.783 | 0.973 | 0.686 | 0.799 |
+| GCN | 0.898 (0.084) | 0.646 (0.023) | 0.220 (0.054) | 0.562 (0.094) | 0.897 (0.007) | 0.759 (0.093) |
+| GAT | 0.829 (0.017) | 0.618 (0.053) | 0.618 (0.029) | 0.566 (0.103) | 0.275 (0.009) | 0.947 (0.025) |
+| EGCN-H | 0.913 (0.049) | 0.690 (0.046) | 0.788 (0.005) | 0.878 (0.043) | 0.675 (0.032) | 0.951 (0.009) |
+| EGCN-O | **0.926** (0.027) | 0.662 (0.054) | 0.771 (0.016) | 0.904 (0.036) | 0.708 (0.006) | 0.937 (0.021) |
+| GCRN | 0.819 (0.184) | 0.579 (0.026) | 0.792 (0.000) | 0.944 (0.007) | 0.706 (0.006) | 0.968 (0.001) |
+| TGAT | 0.545 (0.055) | 0.875 (0.005) | 0.827 (0.046) | † | 0.948 (0.001) | **0.985** (0.000) |
+| TGN | 0.681 (0.153) | **0.947** (0.001) | **0.869** (0.014) | † | **0.965** (0.002) | 0.969 (0.001) |
 
 ## Citation
 ```bibtex
@@ -114,5 +155,15 @@ The best parameters found during our grid search is in the `config/stability` fo
   pages   = {64146--64160},
   year    = {2022},
   doi     = {10.1109/ACCESS.2022.3175981}
+}
+
+@article{skarding2024corrections,
+  author  = {Skarding, Joakim and Hellmich, Matthew and Gabrys, Bogdan and Musial, Katarzyna},
+  title   = {Corrections to ``A Robust Comparative Analysis of Graph Neural Networks on Dynamic Link Prediction''},
+  journal = {IEEE Access},
+  volume  = {12},
+  pages   = {6912--6913},
+  year    = {2024},
+  doi     = {10.1109/ACCESS.2023.3336229}
 }
 ```
