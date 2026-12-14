@@ -112,7 +112,8 @@ version of this table, are superseded.
 > **Note on the heuristics code.** The heuristic results (CN, AA, Jaccard, Newton, CCPA) above come
 > from the corrected code described in the 2024 correction. The heuristics code in this repository
 > predates that fix, which was made after the code was published here, so rerunning the heuristics
-> with it may not reproduce these numbers. The GNN code is unaffected.
+> with it may not reproduce these numbers. The correction places the leakage in the heuristics
+> experiments.
 
 ##### Average precision (AP)
 | Models  | Enron | UC | Bitcoin-OTC | Autonomous | Wikipedia | Reddit |
