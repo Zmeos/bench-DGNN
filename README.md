@@ -109,6 +109,11 @@ were not done (see Section III-E3 of the paper). Random is completely random pre
 R-embed is the decoder given random embeddings. The original paper's tables, and the earlier
 version of this table, are superseded.
 
+> **Note on the heuristics code.** The heuristic results (CN, AA, Jaccard, Newton, CCPA) above come
+> from the corrected code described in the 2024 correction. The heuristics code in this repository
+> predates that fix, which was made after the code was published here, so rerunning the heuristics
+> with it may not reproduce these numbers. The GNN code is unaffected.
+
 ##### Average precision (AP)
 | Models  | Enron | UC | Bitcoin-OTC | Autonomous | Wikipedia | Reddit |
 | ------- | ----- | -- | ----------- | ---------- | --------- | ------ |
